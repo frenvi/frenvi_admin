@@ -50,7 +50,7 @@ export default function App() {
   const alertIncomingInstant = (cand) => {
     const name = cand?.userName || 'Worker';
     const role = cand?.designationTitle || 'Instant assessment';
-    playAlertTone('instant', { repeats: 5, gapMs: 1500 });
+    playAlertTone('instant', { loop: true, gapMs: 1500 });
     notifyDesktop('FRENVI · Instant assessment', `${name} is waiting — ${role}. Accept now.`);
     showToast(`⚡ Instant request: ${name} — Accept in Instant Queue`);
     if (!inCallRef.current) {
@@ -137,7 +137,8 @@ export default function App() {
     });
 
     socket.on('new_boon_pending', () => {
-      playAlertTone('boon', { repeats: 2, gapMs: 1400 });
+      playAlertTone('boon', { loop: true, gapMs: 1800 });
+      notifyDesktop('FRENVI · Boon review', 'A new boon is waiting for approval.');
       showToast('📦 New boon waiting for approval');
       loadPendingBoons();
     });
@@ -159,6 +160,32 @@ export default function App() {
     inCallRef.current = Boolean(activeCandidate);
     if (activeCandidate) stopAlertTone();
   }, [activeCandidate]);
+
+  // Unlock browser Web Audio on first user interaction so continuous beep works after refresh
+  useEffect(() => {
+    const unlock = () => unlockAlertAudio();
+    window.addEventListener('pointerdown', unlock, { once: true });
+    window.addEventListener('keydown', unlock, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, []);
+
+  // Keep beeping non-stop while any instant assessment or boon review is still pending
+  useEffect(() => {
+    if (!user) {
+      stopAlertTone();
+      return;
+    }
+    if (!activeCandidate && instantQueue.length > 0) {
+      playAlertTone('instant', { loop: true, gapMs: 1500 });
+    } else if (!activeCandidate && pendingBoonCount > 0) {
+      playAlertTone('boon', { loop: true, gapMs: 1800 });
+    } else {
+      stopAlertTone();
+    }
+  }, [user?.id, activeCandidate, instantQueue.length, pendingBoonCount]);
 
   const handleLoggedIn = (nextSession) => {
     unlockAlertAudio();

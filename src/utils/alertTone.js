@@ -6,6 +6,7 @@
 let audioCtx = null;
 let activeNodes = [];
 let repeatTimer = null;
+let activeLoopKind = null;
 
 function getCtx() {
   if (typeof window === 'undefined') return null;
@@ -58,6 +59,7 @@ export function stopAlertTone() {
     clearInterval(repeatTimer);
     repeatTimer = null;
   }
+  activeLoopKind = null;
   activeNodes.forEach((n) => {
     try {
       if (typeof n.stop === 'function') n.stop();
@@ -67,14 +69,26 @@ export function stopAlertTone() {
 }
 
 /**
- * Play alert tone. For instant assessments, repeats a few times so staff can accept.
+ * Play alert tone. Pass `loop: true` to beep non-stop until `stopAlertTone()` is called.
  */
-export function playAlertTone(kind = 'instant', { repeats = kind === 'instant' ? 4 : 1, gapMs = 1600 } = {}) {
+export function playAlertTone(kind = 'instant', { repeats = kind === 'instant' ? 4 : 1, gapMs = 1600, loop = false } = {}) {
+  if (loop && repeatTimer && activeLoopKind === kind) {
+    return; // already looping this alert kind
+  }
   stopAlertTone();
+  if (loop) activeLoopKind = kind;
   playOnce(kind);
+  if (loop) {
+    repeatTimer = setInterval(() => {
+      if (activeNodes.length > 40) activeNodes = activeNodes.slice(-12);
+      playOnce(kind);
+    }, gapMs);
+    return;
+  }
   if (repeats <= 1) return;
   let left = repeats - 1;
   repeatTimer = setInterval(() => {
+    if (activeNodes.length > 40) activeNodes = activeNodes.slice(-12);
     playOnce(kind);
     left -= 1;
     if (left <= 0) stopAlertTone();
