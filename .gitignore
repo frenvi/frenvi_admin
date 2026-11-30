@@ -2,8 +2,7 @@
 node_modules
 
 # Build
-# dist is committed so the server can serve it directly without a CI build step
-# dist
+dist
 dist-ssr
 *.local
 
