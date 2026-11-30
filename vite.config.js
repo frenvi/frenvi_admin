@@ -11,25 +11,9 @@ export default defineConfig(({ mode }) => {
   const backend = String(env.VITE_BACKEND_URL || 'https://api.frenvi.co').replace(/\/$/, '');
   const adminPort = Number(env.VITE_ADMIN_DEV_PORT) || 5173;
 
-  const redirectRootToAdmin = {
-    name: 'redirect-root-to-admin',
-    configureServer(server) {
-      server.middlewares.use((req, res, next) => {
-        if (req.url === '/' || req.url === '') {
-          res.statusCode = 302;
-          res.setHeader('Location', '/admin/');
-          res.end();
-          return;
-        }
-        next();
-      });
-    }
-  };
-
   return {
-    plugins: [react(), redirectRootToAdmin],
-    // Same path in prod when hosted under the API host at /admin
-    base: '/admin/',
+    plugins: [react()],
+    base: '/',
     optimizeDeps: {
       exclude: ['agora-rtc-sdk-ng', 'lucide-react']
     },
