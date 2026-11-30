@@ -28,8 +28,8 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), redirectRootToAdmin],
-    // Same path in prod when hosted under the API host at /admin
-    base: '/admin/',
+    // Use VITE_BASE_URL env var if set (e.g. '/' on Vercel, '/admin/' on API server)
+    base: env.VITE_BASE_URL || '/admin/',
     optimizeDeps: {
       exclude: ['agora-rtc-sdk-ng', 'lucide-react']
     },
