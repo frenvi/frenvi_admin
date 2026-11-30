@@ -28,8 +28,9 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), redirectRootToAdmin],
-    // Use VITE_BASE_URL env var if set (e.g. '/' on Vercel, '/admin/' on API server)
-    base: env.VITE_BASE_URL || '/admin/',
+    // On Vercel, process.env.VERCEL is auto-set to '1' at build time — use '/' (root).
+    // On the API server (api.frenvi.co), app lives at /admin/ so keep that prefix.
+    base: process.env.VERCEL ? '/' : (env.VITE_BASE_URL || '/admin/'),
     optimizeDeps: {
       exclude: ['agora-rtc-sdk-ng', 'lucide-react']
     },

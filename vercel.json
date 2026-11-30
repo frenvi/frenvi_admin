@@ -1,11 +1,8 @@
 {
   "buildCommand": "npm run build:prod",
   "outputDirectory": "dist",
-  "env": {
-    "VITE_BASE_URL": "/",
-    "VITE_BACKEND_URL": "https://api.frenvi.co"
-  },
   "rewrites": [
+    { "source": "/assets/(.*)", "destination": "/assets/$1" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
