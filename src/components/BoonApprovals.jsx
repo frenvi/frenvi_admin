@@ -213,11 +213,22 @@ export default function BoonApprovals({ reviewerName = 'Frenvi Admin' }) {
               const id = boon.id || boon._id;
               const busy = String(busyId) === String(id);
               const selected = String(editingId) === String(id);
+              const imgSrc = boon.photo || boon.outletPhoto || '';
               return (
                 <div key={id} className={`queue-card ${selected ? 'is-selected' : ''}`}>
                   <div className="card-top">
                     <div className="candidate-meta">
-                      <div className="meta-avatar">🏪</div>
+                      <div className="meta-avatar" style={{ overflow: 'hidden', padding: 0 }}>
+                        {imgSrc ? (
+                          <img
+                            src={imgSrc}
+                            alt={boon.brand || 'Outlet'}
+                            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                          />
+                        ) : (
+                          '🏪'
+                        )}
+                      </div>
                       <div>
                         <div className="meta-name">{boon.brand || 'Outlet'}</div>
                         <div className="meta-phone">
@@ -229,6 +240,27 @@ export default function BoonApprovals({ reviewerName = 'Frenvi Admin' }) {
                       <span>Under review</span>
                     </div>
                   </div>
+
+                  {imgSrc ? (
+                    <div
+                      style={{
+                        marginBottom: 10,
+                        borderRadius: 10,
+                        overflow: 'hidden',
+                        border: '1px solid rgba(0,0,0,0.08)',
+                        background: '#f8fafc',
+                        cursor: 'pointer'
+                      }}
+                      onClick={() => openEditor(boon)}
+                      title="Click to inspect in Review & Edit"
+                    >
+                      <img
+                        src={imgSrc}
+                        alt={`${boon.brand || 'Outlet'} photo`}
+                        style={{ width: '100%', height: 150, objectFit: 'cover', display: 'block' }}
+                      />
+                    </div>
+                  ) : null}
 
                   <div className="designation-badge">{boon.role || 'Open boon'}</div>
 
@@ -282,6 +314,24 @@ export default function BoonApprovals({ reviewerName = 'Frenvi Admin' }) {
                   Close
                 </button>
               </div>
+
+              {(editingBoon.photo || editingBoon.outletPhoto) ? (
+                <div style={{ marginBottom: 14 }}>
+                  <a
+                    href={editingBoon.photo || editingBoon.outletPhoto}
+                    target="_blank"
+                    rel="noreferrer"
+                    title="Open full image in new tab"
+                    style={{ display: 'block', borderRadius: 12, overflow: 'hidden', border: '1px solid rgba(0,0,0,0.1)' }}
+                  >
+                    <img
+                      src={editingBoon.photo || editingBoon.outletPhoto}
+                      alt={`${editingBoon.brand || 'Outlet'} photo`}
+                      style={{ width: '100%', maxHeight: 220, objectFit: 'cover', display: 'block' }}
+                    />
+                  </a>
+                </div>
+              ) : null}
 
               <div className="boon-editor-grid">
                 <label>

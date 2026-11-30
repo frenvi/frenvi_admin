@@ -9,6 +9,9 @@ import LoginPage from './components/LoginPage';
 import MonitorDashboard from './components/MonitorDashboard';
 import MarketingDashboard from './components/MarketingDashboard';
 import BoonApprovals from './components/BoonApprovals';
+import PricingPanel from './components/PricingPanel';
+import DoerMonitor from './components/DoerMonitor';
+import Reports from './components/Reports';
 import { loadSession, saveSession, clearSession, defaultTabForRole } from './auth';
 import {
   fetchDashboardData,
@@ -354,6 +357,10 @@ export default function App() {
             reviewerName={user?.name || 'Frenvi Admin'}
           />
         )}
+
+        {activeTab === 'pricing' && <PricingPanel />}
+        {activeTab === 'doers' && <DoerMonitor />}
+        {activeTab === 'reports' && <Reports reviewerName={user?.name || 'Frenvi Admin'} />}
       </main>
 
       {toast && <div className="admin-toast">{toast}</div>}

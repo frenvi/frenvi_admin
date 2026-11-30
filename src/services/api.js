@@ -1,14 +1,32 @@
 import { io } from 'socket.io-client';
 
-// Live server from admin/.env (VITE_BACKEND_URL) — fallback stays production
+/**
+ * Admin UI and Backend API are separate:
+ *  - Admin UI  → Vite on :5173 (dev) or /admin on the API host (prod)
+ *  - Backend   → Node on :5000 / https://api.frenvi.co
+ *
+ * Set VITE_BACKEND_URL to the API origin only (no /admin, no /api suffix).
+ */
 const BACKEND_URL = String(
   import.meta.env.VITE_BACKEND_URL || 'https://api.frenvi.co'
 ).replace(/\/$/, '');
+
+const ADMIN_PUBLIC_URL = String(
+  import.meta.env.VITE_ADMIN_PUBLIC_URL ||
+    (typeof window !== 'undefined' ? `${window.location.origin}/admin/` : 'http://localhost:5173/admin/')
+).replace(/\/?$/, '/');
 
 const API_BASE = `${BACKEND_URL}/api`;
 
 export const getBackendUrl = () => BACKEND_URL;
 export const getApiBase = () => API_BASE;
+export const getAdminPublicUrl = () => ADMIN_PUBLIC_URL;
+export const getServiceLinks = () => ({
+  admin: ADMIN_PUBLIC_URL,
+  backend: BACKEND_URL,
+  api: API_BASE,
+  health: `${API_BASE}/health`
+});
 
 export const fetchDashboardData = async () => {
   const res = await fetch(`${API_BASE}/assessments/admin/dashboard`);
@@ -129,6 +147,71 @@ export const sendBoonFeedback = async (id, payload = {}) => {
   });
   const json = await res.json();
   if (!json.success) throw new Error(json.message || 'Failed to send feedback');
+  return json.data;
+};
+
+export const fetchPricing = async () => {
+  const res = await fetch(`${API_BASE}/pricing`);
+  const json = await res.json();
+  if (!json.success) throw new Error(json.message || 'Failed to load pricing');
+  return json.data || [];
+};
+
+export const savePricing = async (tiers) => {
+  const res = await fetch(`${API_BASE}/pricing`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ tiers })
+  });
+  const json = await res.json();
+  if (!json.success) throw new Error(json.message || 'Failed to save pricing');
+  return json.data || [];
+};
+
+export const resetPricing = async () => {
+  const res = await fetch(`${API_BASE}/pricing/reset`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{}'
+  });
+  const json = await res.json();
+  if (!json.success) throw new Error(json.message || 'Failed to reset pricing');
+  return json.data || [];
+};
+
+export const fetchDoerMonitor = async () => {
+  const res = await fetch(`${API_BASE}/users/admin/doer-monitor`);
+  const json = await res.json();
+  if (!json.success) throw new Error(json.message || 'Failed to load doer monitor');
+  return json.data || [];
+};
+
+export const updateDoerBan = async (phone, payload) => {
+  const res = await fetch(`${API_BASE}/users/admin/${encodeURIComponent(phone)}/ban`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload || {})
+  });
+  const json = await res.json();
+  if (!json.success) throw new Error(json.message || 'Failed to update ban');
+  return json;
+};
+
+export const fetchAdminReports = async () => {
+  const res = await fetch(`${API_BASE}/shifts/admin/reports`);
+  const json = await res.json();
+  if (!json.success) throw new Error(json.message || 'Failed to load reports');
+  return json.data || [];
+};
+
+export const updateAdminReport = async (reportId, payload) => {
+  const res = await fetch(`${API_BASE}/shifts/admin/reports/${encodeURIComponent(reportId)}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload || {})
+  });
+  const json = await res.json();
+  if (!json.success) throw new Error(json.message || 'Failed to update report');
   return json.data;
 };
 

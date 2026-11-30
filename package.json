@@ -4,9 +4,11 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "node node_modules/vite/bin/vite.js",
+    "dev": "node node_modules/vite/bin/vite.js --port 5173 --host",
+    "dev:prod-api": "node node_modules/vite/bin/vite.js --port 5173 --host --mode production",
     "build": "node node_modules/vite/bin/vite.js build",
-    "preview": "node node_modules/vite/bin/vite.js preview"
+    "build:prod": "node node_modules/vite/bin/vite.js build --mode production",
+    "preview": "node node_modules/vite/bin/vite.js preview --port 5173 --host"
   },
   "dependencies": {
     "agora-rtc-sdk-ng": "^4.24.9",

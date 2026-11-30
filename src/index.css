@@ -103,6 +103,57 @@ body {
   padding-left: 42px;
 }
 
+.service-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-left: 42px;
+  margin-top: 8px;
+}
+
+.service-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-input);
+  text-decoration: none;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.service-link:hover {
+  border-color: var(--primary-border);
+  color: var(--text-main);
+}
+
+.service-link-label {
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+
+.service-link--admin .service-link-label {
+  color: #0ea5e9;
+}
+
+.service-link--api .service-link-label {
+  color: #22c55e;
+}
+
+.service-link-url {
+  font-family: var(--font-mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 220px;
+}
+
 .header-metrics {
   display: flex;
   gap: 10px;
@@ -1438,6 +1489,37 @@ body {
   outline: none;
 }
 .login-input:focus { border-color: var(--primary); }
+.login-service-links {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.login-service-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+
+.login-service-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.login-service-row a {
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  word-break: break-all;
+}
+
 .login-error {
   background: #FEF2F2;
   color: #DC2626;
@@ -1550,3 +1632,126 @@ body {
 }
 .team-name { font-weight: 800; font-size: 14px; }
 .team-meta { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+/* ── Launch pricing table ── */
+.pricing-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 18px 18px 22px;
+  box-shadow: var(--shadow);
+}
+.pricing-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.pricing-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+.pricing-sub {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+  max-width: 520px;
+  line-height: 1.45;
+}
+.pricing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pricing-actions .ghost-btn,
+.pricing-actions .primary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border: 1px solid var(--border-color);
+  background: var(--bg-input);
+  color: var(--text-main);
+  cursor: pointer;
+}
+.pricing-actions .primary-btn {
+  background: var(--text-main);
+  color: #fff;
+  border-color: var(--text-main);
+}
+.pricing-banner {
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.pricing-banner.err {
+  background: rgba(239, 68, 68, 0.1);
+  color: #b91c1c;
+}
+.pricing-banner.ok {
+  background: var(--green-bg);
+  color: #166534;
+}
+.pricing-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+}
+.pricing-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 760px;
+  font-size: 13px;
+}
+.pricing-table th {
+  text-align: left;
+  padding: 10px 12px;
+  background: var(--bg-input);
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--border-color);
+}
+.pricing-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: middle;
+}
+.pricing-table tr:last-child td { border-bottom: none; }
+.pricing-hours {
+  font-weight: 800;
+  white-space: nowrap;
+}
+.pricing-table input {
+  width: 88px;
+  border: 1px solid var(--border-color);
+  background: #fff;
+  border-radius: 10px;
+  padding: 7px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+.pricing-ro {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.pricing-empty {
+  text-align: center;
+  padding: 28px 12px;
+  color: var(--text-muted);
+}

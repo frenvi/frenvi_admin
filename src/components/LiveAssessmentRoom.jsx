@@ -98,6 +98,9 @@ export default function LiveAssessmentRoom({
 
       try {
         AgoraRTC.setLogLevel(3);
+        if (typeof AgoraRTC.setParameter === 'function') {
+          AgoraRTC.setParameter('DISABLE_WEBAUDIO', true);
+        }
       } catch (_) { /* ignore */ }
 
       const uid = 100000 + Math.floor(Math.random() * 89999);
@@ -119,10 +122,10 @@ export default function LiveAssessmentRoom({
         client = AgoraRTC.createClient({ mode: 'rtc', codec: 'vp8' });
         agoraClientRef.current = client;
 
-        client.on('user-published', async (user, mediaType) => {
+        const subscribeRemote = async (user, mediaType) => {
           try {
             await client.subscribe(user, mediaType);
-            if (mediaType === 'video') {
+            if (mediaType === 'video' && user.videoTrack) {
               const container = remoteVideoRef.current;
               if (container) {
                 user.videoTrack.play(container, REMOTE_PLAY_OPTS);
@@ -144,6 +147,21 @@ export default function LiveAssessmentRoom({
           } catch (subErr) {
             console.warn('Failed to subscribe to candidate stream', subErr);
           }
+        };
+
+        client.on('user-published', subscribeRemote);
+
+        client.on('user-joined', async () => {
+          const live = localTracksRef.current;
+          if (live.audio) {
+            try { await client.publish(live.audio); } catch (_) { /* already published */ }
+          }
+          if (live.video) {
+            try { await client.publish(live.video); } catch (_) { /* already published */ }
+            if (localVideoRef.current) {
+              try { live.video.play(localVideoRef.current, PLAY_OPTS); } catch (_) { /* ignore */ }
+            }
+          }
         });
 
         client.on('user-unpublished', (_user, mediaType) => {
@@ -160,6 +178,14 @@ export default function LiveAssessmentRoom({
 
         const token = isUsableToken(tokenData.token);
         await client.join(tokenData.appId, channel, token, Number(tokenData.uid) || uid);
+
+        // Subscribe to any candidate tracks already published before assessor finished joining
+        if (Array.isArray(client.remoteUsers) && client.remoteUsers.length) {
+          for (const ru of client.remoteUsers) {
+            if (ru.hasVideo) await subscribeRemote(ru, 'video');
+            if (ru.hasAudio) await subscribeRemote(ru, 'audio');
+          }
+        }
 
         if (cancelled || sessionId !== sessionIdRef.current) {
           await teardownCall(client, tracks);
@@ -245,18 +271,43 @@ export default function LiveAssessmentRoom({
     };
   }, [candidate]);
 
+  const applyTrackEnabled = async (track, on) => {
+    if (!track) return;
+    try {
+      if (typeof track.setMuted === 'function') await track.setMuted(!on);
+    } catch (_) { /* ignore */ }
+    try {
+      if (typeof track.setEnabled === 'function') await track.setEnabled(!!on);
+    } catch (_) { /* ignore */ }
+    try {
+      const media = track.getMediaStreamTrack ? track.getMediaStreamTrack() : null;
+      if (media) media.enabled = !!on;
+    } catch (_) { /* ignore */ }
+  };
+
   const toggleMic = () => {
-    if (!localTracksRef.current.audio) return;
-    const nextState = !isMicMuted;
-    localTracksRef.current.audio.setEnabled(!nextState);
-    setIsMicMuted(nextState);
+    const nextMuted = !isMicMuted;
+    setIsMicMuted(nextMuted);
+    const track = localTracksRef.current.audio;
+    if (!track) {
+      setStatusMessage('Microphone is still starting. Allow the mic prompt, then tap Mute again.');
+      return;
+    }
+    applyTrackEnabled(track, !nextMuted);
   };
 
   const toggleCam = () => {
-    if (!localTracksRef.current.video) return;
-    const nextState = !isCamOff;
-    localTracksRef.current.video.setEnabled(!nextState);
-    setIsCamOff(nextState);
+    const nextOff = !isCamOff;
+    setIsCamOff(nextOff);
+    const track = localTracksRef.current.video;
+    if (!track) {
+      setStatusMessage('Camera is still starting. Allow the camera prompt, then tap Stop Video again.');
+      return;
+    }
+    applyTrackEnabled(track, !nextOff);
+    if (!nextOff && localVideoRef.current) {
+      try { track.play(localVideoRef.current, PLAY_OPTS); } catch (_) { /* ignore */ }
+    }
   };
 
   if (!candidate) {

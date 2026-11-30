@@ -1,5 +1,5 @@
 import React from 'react';
-import { Zap, Calendar, Video, ScrollText, LayoutDashboard, Megaphone, BadgeCheck } from 'lucide-react';
+import { Zap, Calendar, Video, ScrollText, LayoutDashboard, Megaphone, BadgeCheck, IndianRupee, ShieldAlert, Flag } from 'lucide-react';
 
 export default function Navbar({
   department,
@@ -26,6 +26,18 @@ export default function Navbar({
         <BadgeCheck size={16} />
         <span>Boon Approvals</span>
         <span className="tab-badge">{pendingBoonCount}</span>
+      </button>
+      <button className={`nav-tab ${activeTab === 'pricing' ? 'active' : ''}`} onClick={() => onSelectTab('pricing')} type="button">
+        <IndianRupee size={16} />
+        <span>Pricing</span>
+      </button>
+      <button className={`nav-tab ${activeTab === 'doers' ? 'active' : ''}`} onClick={() => onSelectTab('doers')} type="button">
+        <ShieldAlert size={16} />
+        <span>Doer Monitor</span>
+      </button>
+      <button className={`nav-tab ${activeTab === 'reports' ? 'active' : ''}`} onClick={() => onSelectTab('reports')} type="button">
+        <Flag size={16} />
+        <span>Reports</span>
       </button>
       <button className={`nav-tab ${activeTab === 'room' ? 'active' : ''}`} onClick={() => onSelectTab('room')} type="button">
         <Video size={16} />
@@ -66,6 +78,18 @@ export default function Navbar({
         <BadgeCheck size={16} />
         <span>Boons</span>
         <span className="tab-badge">{pendingBoonCount}</span>
+      </button>
+      <button className={`nav-tab ${activeTab === 'pricing' ? 'active' : ''}`} onClick={() => onSelectTab('pricing')} type="button">
+        <IndianRupee size={16} />
+        <span>Pricing</span>
+      </button>
+      <button className={`nav-tab ${activeTab === 'doers' ? 'active' : ''}`} onClick={() => onSelectTab('doers')} type="button">
+        <ShieldAlert size={16} />
+        <span>Doer Monitor</span>
+      </button>
+      <button className={`nav-tab ${activeTab === 'reports' ? 'active' : ''}`} onClick={() => onSelectTab('reports')} type="button">
+        <Flag size={16} />
+        <span>Reports</span>
       </button>
       <button className={`nav-tab ${activeTab === 'room' ? 'active' : ''}`} onClick={() => onSelectTab('room')} type="button">
         <Video size={16} />
