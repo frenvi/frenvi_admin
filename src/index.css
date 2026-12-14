@@ -636,7 +636,9 @@ body {
 }
 
 .boon-editor-grid input,
-.boon-editor-grid textarea {
+.boon-editor-grid textarea,
+.boon-editor-grid select,
+.boon-issue-select {
   width: 100%;
   border: 1.5px solid var(--border-color);
   border-radius: 12px;
@@ -649,8 +651,16 @@ body {
   resize: vertical;
 }
 
+.boon-editor-grid select,
+.boon-issue-select {
+  cursor: pointer;
+  appearance: auto;
+}
+
 .boon-editor-grid input:focus,
-.boon-editor-grid textarea:focus {
+.boon-editor-grid textarea:focus,
+.boon-editor-grid select:focus,
+.boon-issue-select:focus {
   outline: none;
   border-color: rgba(232, 48, 42, 0.45);
   box-shadow: 0 0 0 3px rgba(232, 48, 42, 0.08);
@@ -661,6 +671,33 @@ body {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 16px;
+}
+
+.boon-editor-actions--main {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+
+.boon-editor-actions--main .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.boon-editor-actions--main .btn-reject {
+  border-color: rgba(225, 29, 72, 0.35);
+  color: #be123c;
+}
+
+.boon-editor-actions--main .btn-reject:hover {
+  background: #fff1f2;
+  border-color: #e11d48;
+}
+
+@media (max-width: 720px) {
+  .boon-editor-actions--main {
+    grid-template-columns: 1fr;
+  }
 }
 
 .boon-editor-empty {

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Check, MessageSquareText, Pencil, RefreshCw, Save, X } from 'lucide-react';
+import { Check, MessageSquareText, Pencil, RefreshCw, X } from 'lucide-react';
 import {
   approveBoon,
   fetchPendingBoons,
@@ -7,6 +7,18 @@ import {
   sendBoonFeedback,
   updateBoon
 } from '../services/api';
+
+const FEEDBACK_ISSUES = [
+  { value: '', label: 'Select a common issue…' },
+  { value: 'Images not good — please upload clear outlet / work photos.', label: 'Images not good' },
+  { value: 'Pay is too low for this role and hours. Please raise the amount.', label: 'Pay too low' },
+  { value: 'Location is unclear — add full address and landmark.', label: 'Location unclear' },
+  { value: 'Role / work description is incomplete. Please add clear task details.', label: 'Role / description incomplete' },
+  { value: 'Date or timing is unclear. Please set a valid start and end time.', label: 'Timing unclear' },
+  { value: 'Outlet / brand details missing. Please complete brand and contact info.', label: 'Outlet details missing' },
+  { value: 'Does not meet Frenvi guidelines.', label: 'Does not meet Frenvi guidelines' },
+  { value: '__custom__', label: 'Other (type below)' }
+];
 
 function formatPay(pay) {
   return `₹${Number(pay || 0).toLocaleString('en-IN')}`;
@@ -22,7 +34,8 @@ function blankForm(boon = {}) {
     startTime: boon.startTime || '',
     endTime: boon.endTime || '',
     description: boon.description || '',
-    feedback: boon.adminFeedback || ''
+    feedback: boon.adminFeedback || '',
+    issueKey: ''
   };
 }
 
@@ -88,41 +101,33 @@ export default function BoonApprovals({ reviewerName = 'Frenvi Admin' }) {
     description: form.description.trim()
   });
 
-  const onSaveEdits = async () => {
-    if (!editingId) return;
-    if (!form.brand.trim() || !form.role.trim() || !form.location.trim()) {
-      setError('Brand, role and location are required');
+  const onIssueSelect = (value) => {
+    if (!value) {
+      onField('issueKey', '');
       return;
     }
-    if (!Number.isFinite(Number(form.pay)) || Number(form.pay) < 50) {
-      setError('Pay must be at least ₹50');
+    if (value === '__custom__') {
+      setForm((prev) => ({ ...prev, issueKey: value }));
       return;
     }
-    setBusyId(editingId);
-    setError('');
-    try {
-      const updated = await updateBoon(editingId, payloadFromForm());
-      setItems((prev) =>
-        prev.map((b) => (String(b.id || b._id) === String(editingId) ? { ...b, ...updated } : b))
-      );
-      setNotice('Boon details saved');
-    } catch (err) {
-      setError(err.message || 'Save failed');
-    } finally {
-      setBusyId(null);
-    }
+    setForm((prev) => ({
+      ...prev,
+      issueKey: value,
+      feedback: value
+    }));
   };
 
   const onSendFeedback = async () => {
     if (!editingId) return;
     const feedback = form.feedback.trim();
     if (feedback.length < 4) {
-      setError('Write clear feedback so the poster knows what to fix');
+      setError('Select an issue or write feedback so the poster knows what to fix');
       return;
     }
     setBusyId(editingId);
     setError('');
     try {
+      // Applies field edits + sets NEEDS_CHANGES (not rejected)
       await sendBoonFeedback(editingId, {
         ...payloadFromForm(),
         feedback,
@@ -130,7 +135,7 @@ export default function BoonApprovals({ reviewerName = 'Frenvi Admin' }) {
       });
       setItems((prev) => prev.filter((b) => String(b.id || b._id) !== String(editingId)));
       closeEditor();
-      setNotice('Feedback sent — poster can edit and resubmit');
+      setNotice('Feedback sent — Needs changes (poster can edit & resubmit). Not rejected.');
     } catch (err) {
       setError(err.message || 'Could not send feedback');
     } finally {
@@ -385,34 +390,50 @@ export default function BoonApprovals({ reviewerName = 'Frenvi Admin' }) {
                   />
                 </label>
                 <label className="span-2">
+                  <span>Issue (easy select)</span>
+                  <select
+                    className="boon-issue-select"
+                    value={form.issueKey || ''}
+                    onChange={(e) => onIssueSelect(e.target.value)}
+                  >
+                    {FEEDBACK_ISSUES.map((opt) => (
+                      <option key={opt.value || 'blank'} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="span-2">
                   <span>Feedback to poster</span>
                   <textarea
                     rows={4}
-                    placeholder="Example: Please raise pay to at least ₹400 and clarify outlet entrance photo."
+                    placeholder="Select an issue above, or type custom feedback here."
                     value={form.feedback}
                     onChange={(e) => onField('feedback', e.target.value)}
                   />
                 </label>
               </div>
 
-              <div className="boon-editor-actions">
-                <button
-                  className="btn btn-outline"
-                  type="button"
-                  disabled={String(busyId) === String(editingId)}
-                  onClick={onSaveEdits}
-                >
-                  <Save size={16} />
-                  Save edits
-                </button>
+              <div className="boon-editor-actions boon-editor-actions--main">
                 <button
                   className="btn btn-outline"
                   type="button"
                   disabled={String(busyId) === String(editingId)}
                   onClick={onSendFeedback}
+                  title="Ask poster to fix — status becomes Needs changes (not rejected)"
                 >
                   <MessageSquareText size={16} />
                   Send feedback
+                </button>
+                <button
+                  className="btn btn-outline btn-reject"
+                  type="button"
+                  disabled={String(busyId) === String(editingId)}
+                  onClick={() => onReject(editingBoon)}
+                  title="Hard reject — poster sees Not approved"
+                >
+                  <X size={16} />
+                  Reject
                 </button>
                 <button
                   className="btn btn-primary"
@@ -421,16 +442,7 @@ export default function BoonApprovals({ reviewerName = 'Frenvi Admin' }) {
                   onClick={() => onApprove(editingBoon)}
                 >
                   <Check size={16} />
-                  Approve &amp; live
-                </button>
-                <button
-                  className="btn btn-outline"
-                  type="button"
-                  disabled={String(busyId) === String(editingId)}
-                  onClick={() => onReject(editingBoon)}
-                >
-                  <X size={16} />
-                  Reject
+                  Accept
                 </button>
               </div>
             </>
