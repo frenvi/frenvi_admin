@@ -11,11 +11,22 @@ import {
 const FEEDBACK_ISSUES = [
   { value: '', label: 'Select a common issue…' },
   { value: 'Images not good — please upload clear outlet / work photos.', label: 'Images not good' },
+  { value: 'Images are blurry, dark, or cropped. Please re-upload clear photos.', label: 'Images blurry / dark' },
+  { value: 'Wrong or unrelated images. Please upload photos of this outlet / role.', label: 'Wrong / unrelated images' },
   { value: 'Pay is too low for this role and hours. Please raise the amount.', label: 'Pay too low' },
+  { value: 'Pay does not match the hours or workload. Please adjust pay.', label: 'Pay does not match hours' },
   { value: 'Location is unclear — add full address and landmark.', label: 'Location unclear' },
+  { value: 'Location looks incorrect or outside service area. Please verify address.', label: 'Location incorrect' },
   { value: 'Role / work description is incomplete. Please add clear task details.', label: 'Role / description incomplete' },
+  { value: 'Role title does not match the description. Please align both.', label: 'Role title mismatch' },
   { value: 'Date or timing is unclear. Please set a valid start and end time.', label: 'Timing unclear' },
+  { value: 'Shift date is in the past or too soon. Please pick a valid date.', label: 'Invalid / past date' },
+  { value: 'Shift duration is too short or unrealistic. Please set proper hours.', label: 'Shift too short / long' },
   { value: 'Outlet / brand details missing. Please complete brand and contact info.', label: 'Outlet details missing' },
+  { value: 'Contact phone or WhatsApp missing. Please add a reachable number.', label: 'Contact missing' },
+  { value: 'Duplicate posting — same shift already listed. Please remove duplicates.', label: 'Duplicate posting' },
+  { value: 'Inappropriate or unsafe content. Please revise to meet Frenvi standards.', label: 'Inappropriate content' },
+  { value: 'Personal contact or payment details in description — please remove them.', label: 'Personal info in description' },
   { value: 'Does not meet Frenvi guidelines.', label: 'Does not meet Frenvi guidelines' },
   { value: '__custom__', label: 'Other (type below)' }
 ];
