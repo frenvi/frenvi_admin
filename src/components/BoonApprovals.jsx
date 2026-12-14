@@ -161,16 +161,25 @@ export default function BoonApprovals({ reviewerName = 'Frenvi Admin' }) {
   const onReject = async (boon) => {
     const id = boon.id || boon._id;
     if (!id) return;
-    const reason =
-      (String(editingId) === String(id) && form.feedback.trim()) ||
-      'Does not meet Frenvi guidelines';
+    // Must reject from the open editor with typed feedback — otherwise the app
+    // only got the default "Does not meet Frenvi guidelines" message.
+    if (String(editingId) !== String(id)) {
+      openEditor(boon);
+      setError('Write feedback in Feedback to poster, then tap Reject again');
+      return;
+    }
+    const reason = form.feedback.trim();
+    if (reason.length < 4) {
+      setError('Write clear feedback before rejecting — the poster sees this in the app');
+      return;
+    }
     setBusyId(id);
     setError('');
     try {
       await rejectBoon(id, reviewerName, reason);
       setItems((prev) => prev.filter((b) => String(b.id || b._id) !== String(id)));
-      if (String(editingId) === String(id)) closeEditor();
-      setNotice('Boon rejected');
+      closeEditor();
+      setNotice('Boon rejected — your feedback was sent to the poster');
     } catch (err) {
       setError(err.message || 'Reject failed');
     } finally {
