@@ -1,5 +1,5 @@
 import React from 'react';
-import { Zap, Calendar, Video, ScrollText, LayoutDashboard, Megaphone, BadgeCheck, IndianRupee, ShieldAlert, Flag } from 'lucide-react';
+import { Zap, Calendar, Video, ScrollText, LayoutDashboard, Megaphone, BadgeCheck, IndianRupee, ShieldAlert, Flag, Images } from 'lucide-react';
 
 export default function Navbar({
   department,
@@ -30,6 +30,10 @@ export default function Navbar({
       <button className={`nav-tab ${activeTab === 'pricing' ? 'active' : ''}`} onClick={() => onSelectTab('pricing')} type="button">
         <IndianRupee size={16} />
         <span>Pricing</span>
+      </button>
+      <button className={`nav-tab ${activeTab === 'catalog' ? 'active' : ''}`} onClick={() => onSelectTab('catalog')} type="button">
+        <Images size={16} />
+        <span>Catalog Images</span>
       </button>
       <button className={`nav-tab ${activeTab === 'doers' ? 'active' : ''}`} onClick={() => onSelectTab('doers')} type="button">
         <ShieldAlert size={16} />
@@ -82,6 +86,10 @@ export default function Navbar({
       <button className={`nav-tab ${activeTab === 'pricing' ? 'active' : ''}`} onClick={() => onSelectTab('pricing')} type="button">
         <IndianRupee size={16} />
         <span>Pricing</span>
+      </button>
+      <button className={`nav-tab ${activeTab === 'catalog' ? 'active' : ''}`} onClick={() => onSelectTab('catalog')} type="button">
+        <Images size={16} />
+        <span>Catalog Images</span>
       </button>
       <button className={`nav-tab ${activeTab === 'doers' ? 'active' : ''}`} onClick={() => onSelectTab('doers')} type="button">
         <ShieldAlert size={16} />

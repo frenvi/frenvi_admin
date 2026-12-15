@@ -10,6 +10,7 @@ import MonitorDashboard from './components/MonitorDashboard';
 import MarketingDashboard from './components/MarketingDashboard';
 import BoonApprovals from './components/BoonApprovals';
 import PricingPanel from './components/PricingPanel';
+import CatalogImages from './components/CatalogImages';
 import DoerMonitor from './components/DoerMonitor';
 import Reports from './components/Reports';
 import { loadSession, saveSession, clearSession, defaultTabForRole } from './auth';
@@ -386,6 +387,7 @@ export default function App() {
         )}
 
         {activeTab === 'pricing' && <PricingPanel />}
+        {activeTab === 'catalog' && <CatalogImages />}
         {activeTab === 'doers' && <DoerMonitor />}
         {activeTab === 'reports' && <Reports reviewerName={user?.name || 'Frenvi Admin'} />}
       </main>

@@ -215,6 +215,24 @@ export const updateAdminReport = async (reportId, payload) => {
   return json.data;
 };
 
+export const fetchCatalog = async () => {
+  const res = await fetch(`${API_BASE}/catalog`);
+  const json = await res.json();
+  if (!json.success) throw new Error(json.message || 'Failed to load catalog');
+  return json.data || { userTypes: [], industries: [], designations: [] };
+};
+
+export const updateCatalogPhoto = async (payload = {}) => {
+  const res = await fetch(`${API_BASE}/catalog/admin/photo`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const json = await res.json();
+  if (!json.success) throw new Error(json.message || 'Failed to update image');
+  return json.data;
+};
+
 export const createSignalingSocket = () => {
   return io(BACKEND_URL, {
     transports: ['websocket', 'polling'],
