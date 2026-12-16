@@ -25,7 +25,7 @@ function fileToDataUri(file) {
   });
 }
 
-function ItemCard({ title, subtitle, meta, photo, onEdit, onDelete, onPickImage, busy }) {
+function ItemCard({ title, subtitle, meta, photo, onEdit, onDelete, onPickImage, busy, extra }) {
   return (
     <div className="catalog-card">
       <div className="catalog-card-media">
@@ -41,6 +41,7 @@ function ItemCard({ title, subtitle, meta, photo, onEdit, onDelete, onPickImage,
             <span>{busy ? 'Working…' : 'Image'}</span>
             <input type="file" accept="image/*" disabled={busy} onChange={onPickImage} hidden />
           </label>
+          {extra}
           <button type="button" className="catalog-mini-btn" onClick={onEdit} disabled={busy}>
             <Pencil size={13} /> Edit
           </button>
@@ -463,83 +464,82 @@ export default function CatalogImages() {
       )}
 
       {!loading && tab === 'designations' && (
-        <div className="catalog-desig-list">
+        <div className="catalog-grid">
           {filtered.map((d) => {
             const open = !!expanded[d.id];
             const cats = Array.isArray(d.categories) ? d.categories : [];
             return (
-              <div className="catalog-desig-row" key={d.id}>
-                <div className="catalog-desig-main">
-                  <ItemCard
-                    title={`${d.icon ? d.icon + ' ' : ''}${d.title || d.id}`}
-                    subtitle={d.desc || ''}
-                    meta={[
-                      d.industry,
-                      d.userTypes && d.userTypes.length
-                        ? `For: ${d.userTypes.map(typeTitle).join(', ')}`
-                        : 'For: everyone'
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                    photo={d.photo || d.fallbackPhoto}
-                    busy={busyKey === `designation:${d.id}`}
-                    onEdit={() => setEditor({ mode: 'edit', type: 'designation', item: d })}
-                    onDelete={() => confirmDelete('designation', d)}
-                    onPickImage={(e) => quickImage(e, { kind: 'designation', id: d.id, name: d.title })}
-                  />
-                  <button
-                    type="button"
-                    className="ghost-btn catalog-expand-btn"
-                    onClick={() => setExpanded((prev) => ({ ...prev, [d.id]: !prev[d.id] }))}
-                  >
-                    {open ? 'Hide tasks' : `Tasks (${cats.length})`}
-                  </button>
-                </div>
-
-                {open && (
-                  <div className="catalog-grid catalog-grid-nested">
-                    {cats.map((c) => (
-                      <ItemCard
-                        key={c.id}
-                        title={c.name || c.id}
-                        subtitle={c.desc || ''}
-                        photo={c.photo}
-                        busy={busyKey === `category:${d.id}:${c.id}`}
-                        onEdit={() => setEditor({ mode: 'edit', type: 'category', item: c, designationId: d.id })}
-                        onDelete={async () => {
-                          if (!window.confirm(`Delete task "${c.name || c.id}"?`)) return;
-                          await run(
-                            `category:${d.id}:${c.id}`,
-                            () => deleteCatalogCategory(d.id, c.id),
-                            `Deleted task ${c.name || c.id}`
-                          );
-                        }}
-                        onPickImage={(e) =>
-                          quickImage(e, {
-                            designationId: d.id,
-                            categoryId: c.id,
-                            name: c.name || c.id
-                          })
-                        }
-                      />
-                    ))}
+              <React.Fragment key={d.id}>
+                <ItemCard
+                  title={`${d.icon ? d.icon + ' ' : ''}${d.title || d.id}`}
+                  subtitle={d.industry || ''}
+                  meta={
+                    d.userTypes && d.userTypes.length
+                      ? `For: ${d.userTypes.map(typeTitle).join(', ')}`
+                      : 'For: everyone'
+                  }
+                  photo={d.photo || d.fallbackPhoto}
+                  busy={busyKey === `designation:${d.id}`}
+                  onEdit={() => setEditor({ mode: 'edit', type: 'designation', item: d })}
+                  onDelete={() => confirmDelete('designation', d)}
+                  onPickImage={(e) => quickImage(e, { kind: 'designation', id: d.id, name: d.title })}
+                  extra={
                     <button
                       type="button"
-                      className="catalog-add-tile"
-                      onClick={() => setEditor({ mode: 'create', type: 'category', item: null, designationId: d.id })}
+                      className={`catalog-mini-btn catalog-tasks-btn ${open ? 'on' : ''}`}
+                      onClick={() => setExpanded((prev) => ({ ...prev, [d.id]: !prev[d.id] }))}
                     >
-                      <Plus size={18} />
-                      <span>Add task</span>
+                      {open ? 'Hide tasks' : `Tasks (${cats.length})`}
                     </button>
+                  }
+                />
+
+                {open && (
+                  <div className="catalog-tasks-panel">
+                    <div className="catalog-tasks-head">Tasks · {d.title || d.id}</div>
+                    <div className="catalog-grid catalog-grid-nested">
+                      {cats.map((c) => (
+                        <ItemCard
+                          key={c.id}
+                          title={c.name || c.id}
+                          subtitle={c.desc || ''}
+                          photo={c.photo}
+                          busy={busyKey === `category:${d.id}:${c.id}`}
+                          onEdit={() => setEditor({ mode: 'edit', type: 'category', item: c, designationId: d.id })}
+                          onDelete={async () => {
+                            if (!window.confirm(`Delete task "${c.name || c.id}"?`)) return;
+                            await run(
+                              `category:${d.id}:${c.id}`,
+                              () => deleteCatalogCategory(d.id, c.id),
+                              `Deleted task ${c.name || c.id}`
+                            );
+                          }}
+                          onPickImage={(e) =>
+                            quickImage(e, {
+                              designationId: d.id,
+                              categoryId: c.id,
+                              name: c.name || c.id
+                            })
+                          }
+                        />
+                      ))}
+                      <button
+                        type="button"
+                        className="catalog-add-tile"
+                        onClick={() => setEditor({ mode: 'create', type: 'category', item: null, designationId: d.id })}
+                      >
+                        <Plus size={18} />
+                        <span>Add task</span>
+                      </button>
+                    </div>
                   </div>
                 )}
-              </div>
+              </React.Fragment>
             );
           })}
           {!filtered.length && <div className="pricing-empty">No designations match.</div>}
         </div>
       )}
-
       {editor && (
         <EditorModal
           key={`${editor.type}:${editor.mode}:${editor.item ? editor.item.id : 'new'}`}

@@ -2167,3 +2167,67 @@ body {
   border-color: #111;
   color: #fff;
 }
+
+/* ── Catalog manager: uniform, tidy cards ── */
+.catalog-grid {
+  align-items: stretch;
+}
+.catalog-card-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.6em;
+  line-height: 1.3;
+}
+.catalog-card-sub {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.7em;
+}
+.catalog-card-meta {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 4em;
+}
+.catalog-card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.catalog-card-actions .catalog-upload-btn,
+.catalog-card-actions .catalog-tasks-btn {
+  grid-column: 1 / -1;
+  width: 100%;
+  box-sizing: border-box;
+}
+.catalog-tasks-btn {
+  background: #f1f5f9;
+}
+.catalog-tasks-btn.on {
+  background: #111;
+  color: #fff;
+  border-color: #111;
+}
+.catalog-tasks-panel {
+  grid-column: 1 / -1;
+  border: 1px solid var(--border, #e5e4e7);
+  border-radius: 16px;
+  background: #f8fafc;
+  padding: 14px;
+}
+.catalog-tasks-head {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 10px;
+}
+.catalog-tasks-panel .catalog-grid-nested {
+  margin-top: 0;
+  padding: 0;
+  background: transparent;
+}
