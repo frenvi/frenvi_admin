@@ -9,6 +9,7 @@ import LoginPage from './components/LoginPage';
 import MonitorDashboard from './components/MonitorDashboard';
 import MarketingDashboard from './components/MarketingDashboard';
 import BoonApprovals from './components/BoonApprovals';
+import AllBoons from './components/AllBoons';
 import PricingPanel from './components/PricingPanel';
 import CatalogImages from './components/CatalogImages';
 import DoerMonitor from './components/DoerMonitor';
@@ -386,6 +387,7 @@ export default function App() {
           />
         )}
 
+        {activeTab === 'allboons' && <AllBoons />}
         {activeTab === 'pricing' && <PricingPanel />}
         {activeTab === 'catalog' && <CatalogImages />}
         {activeTab === 'doers' && <DoerMonitor />}
