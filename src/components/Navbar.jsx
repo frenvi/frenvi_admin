@@ -1,5 +1,5 @@
 import React from 'react';
-import { Zap, Calendar, Video, ScrollText, LayoutDashboard, Megaphone, BadgeCheck, IndianRupee, ShieldAlert, Flag, Images, ListChecks } from 'lucide-react';
+import { Zap, Calendar, Video, ScrollText, LayoutDashboard, Megaphone, BadgeCheck, IndianRupee, ShieldAlert, Flag, Images, ListChecks, Wallet } from 'lucide-react';
 
 export default function Navbar({
   department,
@@ -65,6 +65,10 @@ export default function Navbar({
         <LayoutDashboard size={16} />
         <span>Monitor</span>
         <span className="tab-badge">{queueCount + scheduledCount}</span>
+      </button>
+      <button className={`nav-tab ${activeTab === 'accounts' ? 'active' : ''}`} onClick={() => onSelectTab('accounts')} type="button">
+        <Wallet size={16} />
+        <span>Accounts</span>
       </button>
       {boardingTabs}
     </>

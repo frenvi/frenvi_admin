@@ -99,6 +99,13 @@ export const fetchMonitorStats = async () => {
   return json.data;
 };
 
+export const fetchAccounts = async (days = 0) => {
+  const res = await fetch(`${API_BASE}/shifts/admin/accounts?days=${Number(days) || 0}`, { cache: 'no-store' });
+  const json = await res.json();
+  if (!json.success) throw new Error(json.message || 'Failed to fetch accounts');
+  return json;
+};
+
 export const fetchAllBoons = async () => {
   const res = await fetch(`${API_BASE}/shifts/admin/all`, { cache: 'no-store' });
   const json = await res.json();
