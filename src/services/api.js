@@ -233,6 +233,39 @@ export const updateCatalogPhoto = async (payload = {}) => {
   return json.data;
 };
 
+async function catalogAdminRequest(method, path, body) {
+  const res = await fetch(`${API_BASE}/catalog/admin/${path}`, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  let json = null;
+  try {
+    json = await res.json();
+  } catch (_) {
+    /* non-JSON */
+  }
+  if (!res.ok || !json || !json.success) {
+    throw new Error((json && json.message) || `Request failed (${res.status})`);
+  }
+  return json;
+}
+
+const enc = encodeURIComponent;
+
+/** kind: userType | industry | designation */
+export const createCatalogItem = (payload) => catalogAdminRequest('POST', 'item', payload);
+export const updateCatalogItem = (kind, id, payload) =>
+  catalogAdminRequest('PATCH', `item/${enc(kind)}/${enc(id)}`, payload);
+export const deleteCatalogItem = (kind, id, { cascade = false } = {}) =>
+  catalogAdminRequest('DELETE', `item/${enc(kind)}/${enc(id)}${cascade ? '?cascade=1' : ''}`);
+
+export const createCatalogCategory = (payload) => catalogAdminRequest('POST', 'category', payload);
+export const updateCatalogCategory = (designationId, categoryId, payload) =>
+  catalogAdminRequest('PATCH', `category/${enc(designationId)}/${enc(categoryId)}`, payload);
+export const deleteCatalogCategory = (designationId, categoryId) =>
+  catalogAdminRequest('DELETE', `category/${enc(designationId)}/${enc(categoryId)}`);
+
 export const createSignalingSocket = () => {
   return io(BACKEND_URL, {
     transports: ['websocket', 'polling'],

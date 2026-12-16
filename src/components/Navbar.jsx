@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Zap, Calendar, Video, ScrollText, LayoutDashboard, Megaphone, BadgeCheck, IndianRupee, ShieldAlert, Flag, Images } from 'lucide-react';
 
 export default function Navbar({
@@ -33,7 +33,7 @@ export default function Navbar({
       </button>
       <button className={`nav-tab ${activeTab === 'catalog' ? 'active' : ''}`} onClick={() => onSelectTab('catalog')} type="button">
         <Images size={16} />
-        <span>Catalog Images</span>
+        <span>Catalog</span>
       </button>
       <button className={`nav-tab ${activeTab === 'doers' ? 'active' : ''}`} onClick={() => onSelectTab('doers')} type="button">
         <ShieldAlert size={16} />
@@ -89,7 +89,7 @@ export default function Navbar({
       </button>
       <button className={`nav-tab ${activeTab === 'catalog' ? 'active' : ''}`} onClick={() => onSelectTab('catalog')} type="button">
         <Images size={16} />
-        <span>Catalog Images</span>
+        <span>Catalog</span>
       </button>
       <button className={`nav-tab ${activeTab === 'doers' ? 'active' : ''}`} onClick={() => onSelectTab('doers')} type="button">
         <ShieldAlert size={16} />
