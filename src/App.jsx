@@ -283,6 +283,8 @@ export default function App() {
       if (socketRef.current) {
         socketRef.current.emit('finish_assessment', {
           roomId: activeCandidate.channelName,
+          userPhone: activeCandidate.userPhone,
+          assessmentId: activeCandidate.assessmentId || activeCandidate._id,
           evaluation: result
         });
       }
