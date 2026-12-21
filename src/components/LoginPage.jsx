@@ -23,7 +23,7 @@ const FALLBACK_DEPARTMENTS = [
 ];
 
 const FALLBACK_MEMBERS = {
-  admin: [{ username: 'admin', name: 'Arjun Mehta', title: 'Main Admin', avatar: '👔' }],
+  admin: [{ username: 'admin', name: 'Shiva Kumar Choula', title: 'Main Admin', avatar: '👔' }],
   marketing: [
     { username: 'neha', name: 'Neha Kapoor', title: 'Marketing Lead', avatar: '📣' },
     { username: 'rohan', name: 'Rohan Iyer', title: 'Marketing Associate', avatar: '📊' }
