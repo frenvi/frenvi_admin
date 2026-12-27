@@ -222,6 +222,13 @@ export default function AllBoons() {
                       {s.cancelledBy && (
                         <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 3 }}>by {s.cancelledBy.toLowerCase()}</div>
                       )}
+                      {s.stage === 'completed' && (
+                        <div style={{ fontSize: 11, color: '#475569', marginTop: 4, lineHeight: 1.35 }}>
+                          Doer: {s.paymentStatus === 'CONFIRMED' ? (s.paymentMethod || 'marked') : 'waiting'}
+                          <br />
+                          Poster: {s.posterPaymentStatus === 'CONFIRMED' ? (s.posterPaymentMethod || 'confirmed') : (s.paymentStatus === 'CONFIRMED' ? 'waiting' : 'after doer')}
+                        </div>
+                      )}
                     </td>
                   </tr>
                 );

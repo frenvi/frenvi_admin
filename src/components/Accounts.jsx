@@ -294,14 +294,14 @@ export default function Accounts() {
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, minWidth: 880 }}>
                   <thead>
                     <tr style={{ background: '#f8fafc', color: '#475569' }}>
-                      {['Completed', 'Boon', 'Poster', 'Doer', 'Poster paid', 'Doer earned', 'Frenvi fee', 'Paid via'].map((h, i) => (
+                      {['Completed', 'Boon', 'Poster', 'Doer', 'Poster paid', 'Doer earned', 'Frenvi fee', 'Doer marked', 'Poster confirmed'].map((h, i) => (
                         <th key={h} style={{ padding: '11px 14px', fontSize: 11.5, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.4, borderBottom: '1px solid #e2e8f0', textAlign: i >= 4 && i <= 6 ? 'right' : 'left' }}>{h}</th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {data.boons.length === 0 && (
-                      <tr><td colSpan={8} style={{ padding: 28, textAlign: 'center', color: '#64748b' }}>No completed boons in this period.</td></tr>
+                      <tr><td colSpan={9} style={{ padding: 28, textAlign: 'center', color: '#64748b' }}>No completed boons in this period.</td></tr>
                     )}
                     {data.boons.map((b) => (
                       <tr key={b.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
@@ -318,7 +318,8 @@ export default function Accounts() {
                         <td style={{ padding: '11px 14px', textAlign: 'right', fontWeight: 800 }}>{inr(b.posterPaid)}</td>
                         <td style={{ padding: '11px 14px', textAlign: 'right', fontWeight: 800, color: '#16a34a' }}>{inr(b.doerEarned)}</td>
                         <td style={{ padding: '11px 14px', textAlign: 'right', fontWeight: 800, color: '#e31837' }}>{inr(b.frenviFee)}</td>
-                        <td style={{ padding: '11px 14px' }}>{b.method || <span style={{ color: '#94a3b8' }}>Not confirmed</span>}</td>
+                        <td style={{ padding: '11px 14px' }}>{b.doerConfirmed ? (b.doerMethod || b.method || 'Marked') : <span style={{ color: '#94a3b8' }}>Waiting for doer</span>}</td>
+                        <td style={{ padding: '11px 14px' }}>{b.posterConfirmed ? (b.posterMethod || 'Confirmed') : <span style={{ color: '#94a3b8' }}>{b.doerConfirmed ? 'Waiting for poster' : 'After doer marks'}</span>}</td>
                       </tr>
                     ))}
                   </tbody>
